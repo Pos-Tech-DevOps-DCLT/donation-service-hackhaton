@@ -1,0 +1,35 @@
+name: ci-cd
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ci-cd:
+    permissions:
+      contents: read
+      id-token: write
+    uses: Pos-Tech-DevOps-DCLT/infra-hackhaton/.github/workflows/service-build-deploy-go.yml@main
+    with:
+      service-name: donation-service
+      dockerfile: templates/Docker/go/Dockerfile
+      infra-ref: main
+      build-args: |
+        PORT=8082
+      deploy: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      aws-region: us-east-2
+      ecr-prefix: solidarytech-prod
+      go-version: "1.27"
+      require-tests: false
+      trivy-fail-on: CRITICAL,HIGH
+      fail-on-vulnerabilities: true
+      sast-fail-on: HIGH
+      sast-min-confidence: MEDIUM
+    secrets:
+      aws-role-arn: ${{ secrets.AWS_ROLE_ARN }}
+      infra-token: ${{ secrets.INFRA_REPO_TOKEN }}

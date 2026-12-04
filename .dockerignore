@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.env.*
+*.md
+Dockerfile
+.dockerignore
+db/
+k8s/
