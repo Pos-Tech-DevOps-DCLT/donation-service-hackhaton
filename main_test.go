@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -325,7 +326,7 @@ func TestSendNotificationEvent_LogsErrorWhenSQSFails(t *testing.T) {
 	app := &App{SqsSvc: svc, SqsQueueURL: testQueueURL}
 	logs := captureLog(t)
 
-	app.sendNotificationEvent(Donation{ID: 1}) // called synchronously: deterministic
+	app.sendNotificationEvent(context.Background(), Donation{ID: 1}) // called synchronously: deterministic
 
 	if !strings.Contains(logs.String(), "Falha ao despachar evento SQS") {
 		t.Errorf("log = %q, want SQS failure to be logged", logs.String())
